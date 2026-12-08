@@ -1283,7 +1283,7 @@ function makeSB(cfg){
   function load(c){
     return Promise.resolve(sb.from('docs').select('id,data').eq('col',c)).then(function(r){
       if(r.error){bad(r.error);return}
-      var o=S(c);o.map={};(r.data||[]).forEach(function(x){o.map[x.id]=x.data});o.loaded=true;emit(c);
+      var o=S(c);o.map={};(r.data||[]).forEach(function(x){o.map[x.id]=x.data});o.loaded=true;emit(c);if(mode==='error'){mode='shared';lastErr='';renderSync()}
     },bad);
   }
   function check(r){if(r&&r.error)throw r.error;return r}
