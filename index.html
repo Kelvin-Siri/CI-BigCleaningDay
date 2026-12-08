@@ -1339,7 +1339,7 @@ function makeSB(cfg){
       },
       delete:function(id){return Promise.resolve(sb.storage.from('photos').remove([id]))}
     },
-    checkAdmin:function(pass){return Promise.resolve(sb.rpc('check_admin',{pass:pass})).then(function(r){return !!(r&&r.data===true)})}
+    checkAdmin:function(pass){return Promise.resolve(sb.rpc('check_admin',{pass:pass})).then(function(r){if(r&&r.error)throw r.error;return !!(r&&r.data===true)})}
   };
   return api;
 }
@@ -1349,7 +1349,7 @@ function adminLogin(){
   db.checkAdmin(pw).then(function(ok){
     if(ok){try{localStorage.setItem('bcd.adm',pw)}catch(e){}isAdmin=true;toast('เข้าสู่โหมดแอดมินแล้ว');render()}
     else toast('รหัสผ่านแอดมินไม่ถูกต้อง')
-  }).catch(function(){toast('ตรวจสอบรหัสไม่สำเร็จ')});
+  }).catch(function(e){toast('ตรวจสอบรหัสไม่สำเร็จ: '+((e&&e.message)||e));console.warn(e)});
 }
 function adminLogout(){try{localStorage.removeItem('bcd.adm')}catch(e){}isAdmin=false;toast('ออกจากโหมดแอดมินแล้ว');render()}
 
