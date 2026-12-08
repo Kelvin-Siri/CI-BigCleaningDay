@@ -493,7 +493,8 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 /* ---------- เก็บข้อมูล ---------- */
 function loadLocal(){try{var d=JSON.parse(localStorage.getItem(LS)||'null');if(d){zones=d.zones||[];tasks=d.tasks||[];players=d.players||[];meta=Object.assign(meta,d.meta||{})}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({zones:zones,tasks:tasks,players:players,meta:meta}))}catch(e){}}
-function fail(e){console.warn(e);mode='error';renderSync()}
+var lastErr='';
+function fail(e){console.warn(e);lastErr=(e&&(e.message||e.error_description||e.code))||String(e||'');mode='error';renderSync()}
 function put(col,obj){
   var arr=col==='zones'?zones:tasks, i=arr.findIndex(function(x){return x.id===obj.id});
   if(i<0)arr.push(obj);else arr[i]=obj;
@@ -586,7 +587,7 @@ function renderPlan(pv){
 function renderSync(){
   var el=$('#sync'),txt=el.querySelector('span');
   el.className='sync'+(mode==='shared'?' ok':mode==='error'?' err':'');
-  txt.textContent=mode==='shared'?'ซิงก์ร่วมกันทุกคน':mode==='local'?'บันทึกในเครื่องนี้เท่านั้น':mode==='error'?'เชื่อมต่อไม่ได้ ข้อมูลอาจไม่ถูกบันทึก':'กำลังเชื่อมต่อ…';
+  txt.textContent=mode==='shared'?'ซิงก์ร่วมกันทุกคน':mode==='local'?'บันทึกในเครื่องนี้เท่านั้น':mode==='error'?'เชื่อมต่อไม่ได้ ข้อมูลอาจไม่ถูกบันทึก'+(lastErr?' ['+String(lastErr).slice(0,90)+']':''):'กำลังเชื่อมต่อ…';
 }
 function renderHead(){
   var n=$('#evName');
