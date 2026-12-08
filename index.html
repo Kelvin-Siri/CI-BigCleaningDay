@@ -1356,7 +1356,7 @@ function adminLogout(){try{localStorage.removeItem('bcd.adm')}catch(e){}isAdmin=
 /* ---------- เริ่มทำงาน ---------- */
 loadLocal();initMe();renderHead();render();
 var lc=null;try{lc=window.claude&&window.claude.use}catch(e){}
-var CFG=window.BCD_CONFIG||{},SBURL=(CFG.url||'').replace(/\/+$/,'');
+var CFG=window.BCD_CONFIG||{},SBURL=(CFG.url||'').trim();try{SBURL=new URL(SBURL).origin}catch(e){}CFG.url=SBURL;CFG.key=(CFG.key||'').trim();
 if(SBURL&&CFG.key&&!/YOUR-/.test(SBURL+CFG.key)&&window.supabase){
   BASE=location.origin+location.pathname;
   try{
