@@ -550,7 +550,7 @@ function taskRow(t){
     +'<span class="ttl">'+esc(t.title)+(t.done&&t.doneAt?'<span class="when">'+fmtWhen(t.doneAt)+(t.doneBy?' · โดย '+esc(t.doneBy):'')+'</span>':'')+creatorLine(t)+teamLine(t)+'</span>'
     +(t.photo?'<button class="thumb" data-act="viewphoto" data-id="'+t.id+'" aria-label="ดูรูปงาน"><img src="'+photoSrc(t.photo)+'" alt="รูปงาน"></button>':(t.done?'<button class="who has" data-act="addphoto" data-id="'+t.id+'">+ รูป</button>':''))
     +(!t.done?'<button class="who inv" data-act="invite" data-id="'+t.id+'">ชวน</button>':'')
-    +'<button class="x" data-act="deltask" data-id="'+t.id+'" aria-label="ลบงาน">×</button></li>';
+    +(isAdmin?'<button class="x" data-act="deltask" data-id="'+t.id+'" aria-label="ลบงาน">×</button>':'')+'</li>';
 }
 function addForm(zid){
   return '<form class="add" data-act="addtask" data-z="'+zid+'"><input class="t" data-draft="z:'+zid+':t" placeholder="เพิ่มงานใหม่" maxlength="80" aria-label="ชื่องานใหม่"><button class="btn" type="submit">เพิ่ม</button></form>';
@@ -685,11 +685,12 @@ $('#views').addEventListener('click',function(e){
   else if(act==='color'){var zc=zones.find(function(x){return x.id===id});if(zc)put('zones',Object.assign({},zc,{color:b.dataset.c}))}
   else if(act==='rename'){var zz=zones.find(function(x){return x.id===id});drafts['zn:'+id]=zz?zz.name:'';editName=id;focusKey='zn:'+id;render()}
   else if(act==='fold'){collapsed[id]=!collapsed[id];render()}
-  else if(act==='deltask'){var dt=tasks.find(function(x){return x.id===id});if(dt&&dt.photo&&dt.photo.id&&assets)assets.delete(dt.photo.id).catch(function(){});del('tasks',id);render()}
+  else if(act==='deltask'){if(!isAdmin){toast('เฉพาะแอดมินที่ลบงานได้');return}var dt=tasks.find(function(x){return x.id===id});if(dt&&dt.photo&&dt.photo.id&&assets)assets.delete(dt.photo.id).catch(function(){});del('tasks',id);render()}
   else if(act==='invite'){if(!me){modal={t:'signup'};focusKey='su:name';render()}else{var it=tasks.find(function(x){return x.id===id}),im=(it&&it.members)||[];if(it&&!im.some(function(m){return m.id===me.id}))put('tasks',Object.assign({},it,{members:im.concat([{id:me.id,name:me.name}])}));modal={t:'qr',id:id};render()}}
   else if(act==='viewphoto'){modal={t:'viewphoto',id:id};render()}
   else if(act==='addphoto'){openPhoto(id)}
   else if(act==='delzone'){
+    if(!isAdmin&&tasks.some(function(t){return t.zone===id})){confirmDel=null;toast('ห้องที่มีงานอยู่ ให้แอดมินเป็นคนลบ');render();return}
     if(confirmDel===id){tasks.filter(function(t){return t.zone===id}).forEach(function(t){del('tasks',t.id)});del('zones',id);confirmDel=null;render()}
     else{confirmDel=id;render();setTimeout(function(){if(confirmDel===id){confirmDel=null;render()}},3000)}
   }
@@ -1291,6 +1292,10 @@ function makeSB(cfg){
     if(c==='players'){
       var code=null,adm=null;try{code=localStorage.getItem('bcd.me');adm=localStorage.getItem('bcd.adm')}catch(e){}
       return Promise.resolve(sb.rpc('delete_player',{pid:id,code:code,admin_pass:adm})).then(check);
+    }
+    if(c==='tasks'){
+      var adm2=null;try{adm2=localStorage.getItem('bcd.adm')}catch(e){}
+      return Promise.resolve(sb.rpc('delete_task',{tid:id,admin_pass:adm2})).then(check);
     }
     return Promise.resolve(sb.from('docs').delete().eq('col',c).eq('id',id)).then(check);
   }
